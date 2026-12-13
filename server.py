@@ -10,7 +10,20 @@ from typing import Any, Dict, List, Optional
 if sys.version_info < (3, 11):
     raise RuntimeError("ida-auto-mcp requires Python 3.11+ (due to MCP SDK dependency requirements).")
 
-from mcp.server.mcpserver import MCPServer
+try:
+    from mcp.server.mcpserver import MCPServer
+    mcp = MCPServer(
+        name="ida-auto-mcp",
+        version="1.1.0",
+        description="Automate opening, closing, and switching binaries in IDA Pro for unattended static analysis.",
+    )
+except (ImportError, TypeError):
+    from mcp.server.fastmcp import FastMCP
+    mcp = FastMCP(
+        name="ida-auto-mcp",
+        instructions="Automate opening, closing, and switching binaries in IDA Pro for unattended static analysis.",
+    )
+
 
 from ida_controller import (
     close_active_target,
@@ -23,12 +36,6 @@ from ida_controller import (
 logger = logging.getLogger("ida_auto_mcp")
 if not logger.handlers:
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
-
-mcp = MCPServer(
-    name="ida-auto-mcp",
-    version="1.1.0",
-    description="Automate opening, closing, and switching binaries in IDA Pro for unattended static analysis.",
-)
 
 
 def _validate_path(path_str: str) -> str:

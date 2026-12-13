@@ -37,7 +37,7 @@ logger = logging.getLogger("ida_controller")
 if not logger.handlers:
     logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
 
-DEFAULT_IDA_DIR = r"C:\Program Files\IDA Professional 9.0"
+DEFAULT_IDA_DIR = r"C:\Program Files\IDA Professional 9.5"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 13337
 RETENTION_PERIOD_SECONDS = 14 * 86400.0
@@ -447,25 +447,54 @@ def find_ida_executable(gui: bool = True) -> str:
     if "IDADIR" in os.environ and os.path.isdir(os.environ["IDADIR"]):
         candidates.append(os.environ["IDADIR"])
 
-    candidates.append(DEFAULT_IDA_DIR)
+    # Check ida-config.json if available
+    user_cfg = os.path.join(get_ida_user_dir(), "ida-config.json")
+    if os.path.isfile(user_cfg):
+        try:
+            with open(user_cfg, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+                p = cfg.get("Paths", {}).get("ida-install-dir")
+                if p and os.path.isdir(p) and p not in candidates:
+                    candidates.append(p)
+        except Exception:
+            pass
 
     prog_files = os.environ.get("ProgramFiles", r"C:\Program Files")
-    for d in glob.glob(os.path.join(prog_files, "IDA*")):
-        if os.path.isdir(d) and d not in candidates:
-            candidates.append(d)
+    prog_files_x86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    discovered = []
+    for pf in (prog_files, prog_files_x86):
+        if not pf or not os.path.isdir(pf):
+            continue
+        for d in glob.glob(os.path.join(pf, "IDA*")):
+            if os.path.isdir(d) and d not in candidates:
+                discovered.append(d)
 
-    exe_name = "ida64.exe" if gui else "idat64.exe"
+    # Sort versioned install directory names numerically (9.10 must sort after 9.5).
+    def version_key(path: str) -> Tuple[int, ...]:
+        match = re.search(r"(\d+(?:\.\d+)*)\s*$", os.path.basename(path))
+        return tuple(int(part) for part in match.group(1).split(".")) if match else ()
+
+    candidates.extend(sorted(discovered, key=version_key, reverse=True))
+
+    if DEFAULT_IDA_DIR not in candidates:
+        candidates.append(DEFAULT_IDA_DIR)
+
+    # In IDA Pro 9.5+, executables are unified 64-bit binaries: ida.exe (GUI) and idat.exe (headless).
+    # In IDA 9.0 and older, they were ida64.exe and idat64.exe (or ida.exe for 32-bit).
+    exe_names = ["ida.exe", "ida64.exe"] if gui else ["idat.exe", "idat64.exe"]
     for base in candidates:
-        exe_path = os.path.join(base, exe_name)
-        if os.path.isfile(exe_path):
-            return exe_path
+        for exe_name in exe_names:
+            exe_path = os.path.join(base, exe_name)
+            if os.path.isfile(exe_path):
+                return exe_path
 
-    from_path = shutil.which(exe_name)
-    if from_path:
-        return from_path
+    for exe_name in exe_names:
+        from_path = shutil.which(exe_name)
+        if from_path:
+            return from_path
 
     raise FileNotFoundError(
-        f"Could not locate {exe_name}. Please ensure IDA Pro 9.0 is installed "
+        f"Could not locate IDA executable ({', '.join(exe_names)}). Please ensure IDA Pro is installed "
         f"at {DEFAULT_IDA_DIR} or set the IDADIR environment variable."
     )
 

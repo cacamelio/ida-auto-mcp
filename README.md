@@ -27,7 +27,7 @@ Because IDA is strictly one database per process, unattended multi-binary analys
       │                                ▲
       │ spawns / saves / terminates    │ hosted inside
       ▼                                │
-[ IDA Pro 9.x (ida64.exe -A) ] ────────┘
+[ IDA Pro 9.5 (ida.exe -A) ] ────────┘
 ```
 
 When switching binaries, `ida-auto-mcp`:
@@ -40,7 +40,7 @@ When switching binaries, `ida-auto-mcp`:
 
 ## Installation
 
-Requires Python 3.11+ and IDA Pro 9.x (Windows).
+Requires Python 3.11+ and IDA Pro 9.5 on Windows. The launcher defaults to the installed IDA Pro 9.5 path and supports its `ida.exe`/`idat.exe` executables.
 
 ```bash
 git clone https://github.com/cacamelio/ida-auto-mcp.git
@@ -143,7 +143,7 @@ Add `ida-auto` under the `"mcp"` key:
 ### `ida_open`
 Opens a target file in IDA. If another instance is running, it saves and closes it first.
 - `target_path` (str, required): Path to the `.dll`, `.exe`, `.so`, or `.i64`.
-- `gui` (bool, default: `True`): Launches `ida64.exe` (GUI) or `idat64.exe` (headless text mode).
+- `gui` (bool, default: `True`): Launches `ida.exe` (GUI) or `idat.exe` (headless text mode) for IDA Pro 9.5.
 - `autonomous` (bool, default: `True`): Passes `-A` to silence all interactive popups/dialogs.
 - `wait_ready` (bool, default: `True`): Blocks until auto-analysis completes.
 - `timeout_sec` (int, default: `180`): Max wait time for analysis.

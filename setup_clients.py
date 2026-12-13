@@ -108,6 +108,9 @@ def configure_opencode() -> bool:
         mcp_servers["ida-auto"] = {
             "type": "local",
             "command": [PYTHON_EXE, SERVER_SCRIPT],
+            "environment": {
+                "IDADIR": r"C:\Program Files\IDA Professional 9.5",
+            },
             "enabled": True,
         }
 
@@ -131,6 +134,9 @@ def configure_claude_desktop() -> bool:
         mcp_servers["ida-auto"] = {
             "command": PYTHON_EXE,
             "args": [SERVER_SCRIPT],
+            "env": {
+                "IDADIR": r"C:\Program Files\IDA Professional 9.5",
+            },
         }
 
     return safe_update_json_config(config_path, updater)
@@ -150,6 +156,9 @@ def configure_antigravity() -> bool:
         mcp_servers["ida-auto"] = {
             "command": PYTHON_EXE,
             "args": [SERVER_SCRIPT],
+            "env": {
+                "IDADIR": r"C:\Program Files\IDA Professional 9.5",
+            },
         }
 
     return safe_update_json_config(config_path, updater)
@@ -169,6 +178,9 @@ def configure_cursor() -> bool:
         mcp_servers["ida-auto"] = {
             "command": PYTHON_EXE,
             "args": [SERVER_SCRIPT],
+            "env": {
+                "IDADIR": r"C:\Program Files\IDA Professional 9.5",
+            },
         }
 
     return safe_update_json_config(config_path, updater)
